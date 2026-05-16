@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BillFlow — SaaS Billing Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--bg4:#22222f;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#f0f0f5;--text2:#9090a8;--text3:#55556a;--accent:#6c63ff;--accent2:#8b85ff;--accent-glow:rgba(108,99,255,0.18);--green:#22c98a;--green-bg:rgba(34,201,138,0.1);--amber:#f5a623;--amber-bg:rgba(245,166,35,0.1);--red:#f05252;--red-bg:rgba(240,82,82,0.1);--blue:#38bdf8;--blue-bg:rgba(56,189,248,0.1);--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--r:10px;--rl:16px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;font-size:14px;}
+select option{background:#1a1a24;color:#f0f0f5;}
+/* SIDEBAR */
+.sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.s-logo{padding:20px 18px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.logo-text{font-size:16px;font-weight:600;letter-spacing:-0.3px;}.logo-text span{color:var(--accent2);}
+.s-section{padding:14px 12px 6px;}
+.s-label{font-size:10px;font-weight:500;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;padding:0 8px 8px;}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r);color:var(--text2);cursor:pointer;font-size:13.5px;font-weight:400;transition:all .15s;margin-bottom:2px;user-select:none;}
+.nav:hover{background:var(--bg3);color:var(--text);}
+.nav.active{background:var(--accent-glow);color:var(--accent2);font-weight:500;}
+.nav-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.nbadge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;}
+.s-bottom{margin-top:auto;padding:12px;border-top:1px solid var(--border);}
+.ucard{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r);cursor:pointer;transition:background .15s;}
+.ucard:hover{background:var(--bg3);}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+/* MAIN */
+.main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+/* TOPBAR */
+.topbar{height:60px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;}
+.tb-l{display:flex;flex-direction:column;}
+.tb-title{font-size:16px;font-weight:600;}
+.tb-sub{font-size:12px;color:var(--text2);margin-top:1px;}
+.tb-r{display:flex;align-items:center;gap:10px;}
+.rsw{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:var(--r);border:1px solid var(--border);}
+.rb{padding:5px 11px;border-radius:7px;font-size:11.5px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .15s;font-family:var(--font);}
+.rb.active{background:var(--accent);color:#fff;}
+.rb:hover:not(.active){background:var(--bg4);color:var(--text);}
+/* CONTENT */
+.content{padding:28px;flex:1;}
+.page{display:none;animation:fi .2s ease;}
+.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+/* SECTION HEADING */
+.sh{margin-bottom:20px;}.sh h2{font-size:20px;font-weight:600;}.sh p{color:var(--text2);font-size:13px;margin-top:4px;}
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s;}
+.sc:hover{border-color:var(--border2);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.green::before{background:var(--green);}
+.sc.purple::before{background:var(--accent);}
+.sc.amber::before{background:var(--amber);}
+.sc.blue::before{background:var(--blue);}
+.sc-label{font-size:12px;color:var(--text2);margin-bottom:8px;}
+.sc-val{font-size:26px;font-weight:600;font-family:var(--mono);letter-spacing:-1px;}
+.sc-chg{font-size:11px;margin-top:6px;}
+.sc-chg.up{color:var(--green);}.sc-chg.down{color:var(--red);}
+.sc-ic{position:absolute;top:18px;right:18px;font-size:20px;opacity:.2;}
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px;margin-bottom:20px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.ct{font-size:14px;font-weight:600;}
+.ca{font-size:12px;color:var(--accent2);cursor:pointer;}
+.ca:hover{text-decoration:underline;}
+/* PLAN DISPLAY */
+.pd{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:var(--r);padding:16px 18px;border:1px solid var(--border);}
+.pname{font-size:18px;font-weight:600;}.pprice{font-size:13px;color:var(--text2);margin-top:2px;}
+.pbadge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;background:var(--green-bg);color:var(--green);}
+.pfeats{display:flex;gap:20px;margin-top:14px;}
+.pfeat{font-size:12px;color:var(--text2);}.pfeat span{color:var(--text);font-weight:500;}
+/* USAGE */
+.ui{margin-bottom:14px;}
+.ut{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;}
+.ul{color:var(--text2);}.uv{font-weight:500;font-family:var(--mono);}
+.bt{height:6px;background:var(--bg4);border-radius:10px;overflow:hidden;}
+.bf{height:100%;border-radius:10px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.bf.green{background:var(--green);}.bf.amber{background:var(--amber);}.bf.red{background:var(--red);}.bf.blue{background:var(--blue);}
+/* CHART */
+.mc{display:flex;align-items:flex-end;gap:5px;height:70px;}
+.bc{flex:1;border-radius:4px 4px 0 0;background:var(--accent);opacity:.6;transition:opacity .15s;cursor:pointer;min-width:18px;}
+.bc:hover{opacity:1;}.bc.hl{background:var(--green);opacity:1;}
+.cl{display:flex;gap:5px;margin-top:6px;}
+.clabel{flex:1;text-align:center;font-size:9px;color:var(--text3);min-width:18px;}
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:0 14px 10px;border-bottom:1px solid var(--border);}
+tbody tr{transition:background .12s;}
+tbody tr:hover{background:var(--bg3);}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;}
+.badge.paid,.badge.active{background:var(--green-bg);color:var(--green);}
+.badge.pending{background:var(--amber-bg);color:var(--amber);}
+.badge.failed{background:var(--red-bg);color:var(--red);}
+.badge.refunded{background:var(--blue-bg);color:var(--blue);}
+.badge.inactive{background:var(--bg4);color:var(--text3);}
+.amount{font-family:var(--mono);font-size:13px;font-weight:500;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-family:var(--font);transition:all .15s;}
+.btn:hover{background:var(--bg4);color:var(--text);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2);}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:transparent;}
+.btn.danger:hover{background:rgba(240,82,82,.2);}
+.btn.success{background:var(--green-bg);color:var(--green);border-color:transparent;cursor:default;}
+.btn.sm{padding:4px 10px;font-size:11px;}
+/* AVATARS & ROLES */
+.avsm{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;vertical-align:middle;margin-right:8px;}
+.rt{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;}
+.rt.superadmin{background:rgba(108,99,255,.15);color:var(--accent2);}
+.rt.admin{background:rgba(56,189,248,.12);color:var(--blue);}
+.rt.manager{background:rgba(245,166,35,.12);color:var(--amber);}
+.rt.customer{background:rgba(34,201,138,.1);color:var(--green);}
+/* PERM GRID */
+.pg{display:grid;grid-template-columns:1fr repeat(4,auto);gap:0;}
+.pc{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;display:flex;align-items:center;}
+.ph{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.8px;padding:10px 14px;border-bottom:1px solid var(--border);text-align:center;}
+.ph:first-child{text-align:left;}
+.ck{color:var(--green);font-size:15px;margin:0 auto;}
+.cx{color:var(--text3);font-size:15px;margin:0 auto;}
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--border);}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent2);}
+.tab:hover:not(.active){color:var(--text);}
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center;}
+.sbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:0 12px;height:36px;}
+.sbox input{border:none;outline:none;background:transparent;font-family:var(--font);font-size:13px;color:var(--text);flex:1;}
+.sbox input::placeholder{color:var(--text3);}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:12px 18px;font-size:13px;color:var(--text);z-index:9000;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);box-shadow:0 8px 30px rgba(0,0,0,.4);min-width:220px;}
+.toast.show{transform:translateY(0);opacity:1;}
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:800;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.mb{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:28px;width:100%;max-width:460px;margin:0 16px;animation:fi .2s ease;}
+.mt{font-size:16px;font-weight:600;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;}
+.mc2{cursor:pointer;color:var(--text3);font-size:22px;background:none;border:none;color:var(--text3);}
+.mc2:hover{color:var(--text);}
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 14px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color .15s;}
+.fi:focus{border-color:var(--accent);}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mf{display:flex;gap:10px;margin-top:22px;}
+.mf .btn{flex:1;justify-content:center;height:40px;}
+/* PLAN CARDS */
+.pcg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.po{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:22px;cursor:pointer;position:relative;transition:border-color .2s;}
+.po:hover{border-color:var(--border2);}
+.po.current{border-color:var(--accent);}
+.po.current::before{content:'CURRENT';position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:9px;font-weight:700;padding:2px 10px;border-radius:0 0 6px 6px;letter-spacing:1px;}
+/* SETTINGS */
+.sr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.sr:last-child{border-bottom:none;}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.tsl{position:absolute;inset:0;background:var(--bg4);border-radius:11px;transition:background .2s;}
+.tsl::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;}
+.toggle input:checked+.tsl{background:var(--accent);}
+.toggle input:checked+.tsl::before{transform:translateX(18px);}
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty .ei{font-size:32px;margin-bottom:10px;opacity:.4;}
+/* PROFILE DROPDOWN */
+.pdi{padding:9px 12px;border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--text2);transition:background .12s;}
+.pdi:hover{background:var(--bg3);color:var(--text);}
+.pdi.danger{color:var(--red);}
+.pdi.danger:hover{background:var(--red-bg);}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:400px;padding:0 20px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="display:flex;justify-content:center;margin-bottom:16px;">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="56" height="56" rx="14" fill="#6c63ff"/>
+          <rect x="12" y="14" width="20" height="5" rx="2.5" fill="white" opacity="0.6"/>
+          <rect x="12" y="14" width="20" height="5" rx="2.5" fill="white" opacity="0.4"/>
+          <path d="M12 14h18a7 7 0 0 1 0 14H12V14z" fill="white" opacity="0.92"/>
+          <path d="M12 28h20a7 7 0 0 1 0 14H12V28z" fill="white"/>
+          <circle cx="40" cy="38" r="5" fill="#22c98a"/>
+          <path d="M38 38l1.5 1.5L42 36" stroke="#0a0a0f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div style="font-size:24px;font-weight:600;letter-spacing:-0.5px;">Welcome to BillFlow</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:6px;">Sign in to your billing portal</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:28px;">
+      <div class="fg"><label class="fl">Email address</label>
+        <input id="login-email" type="email" class="fi" value="alex@company.com" placeholder="you@company.com"/></div>
+      <div class="fg"><label class="fl">Password</label>
+        <div style="position:relative;">
+          <input id="login-pass" type="password" class="fi" value="password" style="padding-right:40px;"/>
+          <span onclick="togglePwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text3);">👁</span>
+        </div></div>
+      <div class="fg" style="margin-bottom:22px;"><label class="fl">Sign in as</label>
+        <select id="login-role" class="fi" style="cursor:pointer;">
+          <option value="superadmin">Super Admin — Alex Morgan</option>
+          <option value="admin">Admin — Jamie Chen</option>
+          <option value="manager">Manager — Sam Rivera</option>
+          <option value="customer">Customer — Taylor Smith</option>
+        </select></div>
+      <button onclick="doLogin()" class="btn primary" style="width:100%;height:44px;justify-content:center;font-size:14px;border-radius:var(--r);">Sign in to BillFlow</button>
+      <div style="text-align:center;margin-top:14px;font-size:11px;color:var(--text3);">Demo portal · any password works</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo">
+    <svg width="30" height="30" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="56" height="56" rx="14" fill="#6c63ff"/>
+      <path d="M12 14h18a7 7 0 0 1 0 14H12V14z" fill="white" opacity="0.92"/>
+      <path d="M12 28h20a7 7 0 0 1 0 14H12V28z" fill="white"/>
+      <circle cx="40" cy="38" r="5" fill="#22c98a"/>
+      <path d="M38 38l1.5 1.5L42 36" stroke="#0a0a0f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="logo-text">Bill<span>Flow</span></div>
+  </div>
+  <div class="s-section">
+    <div class="s-label">Main</div>
+    <div class="nav active" id="nav-dashboard" onclick="showPage('dashboard',this)"><span class="nav-ic">⬛</span>Dashboard</div>
+    <div class="nav" id="nav-invoices" onclick="showPage('invoices',this)"><span class="nav-ic">📄</span>Invoices<span class="nbadge" id="inv-badge">3</span></div>
+    <div class="nav" id="nav-plans" onclick="showPage('plans',this)"><span class="nav-ic">💎</span>Plans & Billing</div>
+    <div class="nav" id="nav-users" onclick="showPage('users',this)"><span class="nav-ic">👥</span>Users</div>
+    <div class="nav" id="nav-perms" onclick="showPage('permissions',this)"><span class="nav-ic">🔐</span>Permissions</div>
+  </div>
+  <div class="s-section" style="margin-top:auto;">
+    <div class="s-label">Account</div>
+    <div class="nav" id="nav-settings" onclick="showPage('settings',this)"><span class="nav-ic">⚙️</span>Settings</div>
+  </div>
+  <div class="s-bottom">
+    <div class="ucard" onclick="showPage('settings',document.getElementById('nav-settings'))">
+      <div class="av" id="sb-av" style="background:rgba(108,99,255,.2);color:var(--accent2);">SA</div>
+      <div><div style="font-size:13px;font-weight:500;" id="sb-name">Alex Morgan</div>
+        <div style="font-size:11px;color:var(--text2);" id="sb-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-title" id="tb-title">Billing Dashboard</div>
+      <div class="tb-sub" id="tb-sub">Overview of your billing activity</div>
+    </div>
+    <div class="tb-r">
+      <!-- Notifications -->
+      <div style="position:relative;">
+        <button id="notif-btn" onclick="toggleNotif(event)" style="width:36px;height:36px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;">🔔
+          <span id="ndot" style="position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--bg2);"></span>
+        </button>
+        <div id="notif-panel" style="display:none;position:absolute;top:44px;right:0;width:300px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:500;overflow:hidden;">
+          <div style="padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:600;">Notifications</span>
+            <span style="font-size:11px;color:var(--accent2);cursor:pointer;" onclick="markAllRead()">Mark all read</span>
+          </div>
+          <div id="notif-list" style="max-height:280px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <!-- Profile -->
+      <div style="position:relative;">
+        <button id="profile-btn" onclick="toggleProfile(event)" style="display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:6px 12px 6px 8px;cursor:pointer;color:var(--text);">
+          <div class="av" id="tb-av" style="width:26px;height:26px;font-size:11px;background:rgba(108,99,255,.2);color:var(--accent2);">SA</div>
+          <span style="font-size:13px;font-weight:500;" id="tb-name">Alex Morgan</span>
+          <span style="font-size:10px;color:var(--text3);">▾</span>
+        </button>
+        <div id="profile-panel" style="display:none;position:absolute;top:44px;right:0;width:200px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:500;padding:6px;">
+          <div class="pdi" onclick="showPage('settings',document.getElementById('nav-settings'));closeDD()">My Profile</div>
+          <div class="pdi" onclick="showPage('settings',document.getElementById('nav-settings'));closeDD()">Settings</div>
+          <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+          <div class="pdi danger" onclick="doLogout()">Sign Out</div>
+        </div>
+      </div>
+      <div class="rsw">
+        <button class="rb active" onclick="switchRole('superadmin',this)">Super Admin</button>
+        <button class="rb" onclick="switchRole('admin',this)">Admin</button>
+        <button class="rb" onclick="switchRole('manager',this)">Manager</button>
+        <button class="rb" onclick="switchRole('customer',this)">Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="sh"><h2 id="dash-h">Welcome back, Alex 👋</h2><p>Here's what's happening with your billing today.</p></div>
+      <div class="sgrid" id="stats-grid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div class="card">
+          <div class="ch"><div class="ct">Monthly Revenue</div>
+            <select id="chart-range" class="fi" style="width:auto;padding:4px 10px;font-size:12px;height:28px;" onchange="renderChart()">
+              <option value="6">Last 6 months</option><option value="11" selected>Last 11 months</option>
+            </select>
+          </div>
+          <div class="mc" id="rev-chart"></div>
+          <div class="cl" id="chart-lbl"></div>
+          <div id="chart-tip" style="font-size:12px;color:var(--text2);margin-top:8px;height:16px;"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">Current Plan</div><div class="ca" onclick="showPage('plans',document.getElementById('nav-plans'))">Manage →</div></div>
+          <div class="pd"><div><div class="pname" id="dp-name">Business Pro</div><div class="pprice" id="dp-price">$149/mo · renews Jun 1, 2026</div></div><div class="pbadge">Active</div></div>
+          <div class="pfeats" id="dp-feats"><div class="pfeat">Seats:<span>25</span></div><div class="pfeat">Storage:<span>500GB</span></div><div class="pfeat">API:<span>50K/mo</span></div></div>
+        </div>
+      </div>
+      <div class="card"><div class="ch"><div class="ct">Resource Usage</div><span style="font-size:11px;color:var(--text3);">Current billing cycle</span></div><div id="usage-bars"></div></div>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="page" id="page-invoices">
+      <div class="sh"><h2>Invoice History</h2><p>Manage and download all billing invoices.</p></div>
+      <div class="tabs" id="inv-tabs">
+        <div class="tab active" onclick="switchInvTab('all',this)">All</div>
+        <div class="tab" onclick="switchInvTab('paid',this)">Paid</div>
+        <div class="tab" onclick="switchInvTab('pending',this)">Pending</div>
+        <div class="tab" onclick="switchInvTab('failed',this)">Failed</div>
+        <div class="tab" onclick="switchInvTab('refunded',this)">Refunded</div>
+      </div>
+      <div class="card" style="padding:16px 22px;">
+        <div class="toolbar">
+          <div class="sbox"><span>🔍</span><input type="text" placeholder="Search invoices…" id="inv-search" oninput="renderInvoices()"/></div>
+          <button class="btn" onclick="exportCSV()">⬇ CSV</button>
+          <button class="btn primary" id="new-inv-btn" onclick="openInvModal()">+ New Invoice</button>
+        </div>
+        <div id="inv-summary" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;"></div>
+        <div class="tw"><table><thead><tr><th>Invoice ID</th><th>Description</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inv-tbody"></tbody></table></div>
+        <div id="inv-empty" class="empty" style="display:none;"><div class="ei">📭</div><p>No invoices found</p></div>
+      </div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="page" id="page-plans">
+      <div class="sh"><h2>Plans & Billing</h2><p>Manage your subscription and payment methods.</p></div>
+      <div class="pcg" id="plan-cards"></div>
+      <div class="card"><div class="ch"><div class="ct">Payment Methods</div><button class="btn sm primary" onclick="openModal('modal-pay')">+ Add Card</button></div><div id="pay-list"></div></div>
+      <div class="card"><div class="ch"><div class="ct">Billing Summary</div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="bill-sum"></div></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="sh"><h2>User Management</h2><p>Manage team members and roles.</p></div>
+      <div class="card" style="padding:16px 22px;">
+        <div class="toolbar">
+          <div class="sbox"><span>🔍</span><input type="text" id="user-search" placeholder="Search users…" oninput="renderUsers()"/></div>
+          <select id="role-filter" class="fi" style="width:auto;height:36px;font-size:13px;" onchange="renderUsers()">
+            <option value="all">All Roles</option><option value="superadmin">Super Admin</option><option value="admin">Admin</option><option value="manager">Manager</option><option value="customer">Customer</option>
+          </select>
+          <button class="btn primary" id="add-user-btn" onclick="openUserModal()">+ Invite User</button>
+        </div>
+        <div class="tw"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="users-tbody"></tbody></table></div>
+        <div id="users-empty" class="empty" style="display:none;"><div class="ei">👤</div><p>No users found</p></div>
+      </div>
+    </div>
+
+    <!-- PERMISSIONS -->
+    <div class="page" id="page-permissions">
+      <div class="sh"><h2>Role Permissions</h2><p>Access control matrix for all roles.</p></div>
+      <div class="card" style="padding:0;overflow:hidden;"><div class="pg" id="perm-grid"></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="sh"><h2>Settings</h2><p>Manage your account and preferences.</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="card">
+            <div class="ch"><div class="ct">Profile Information</div></div>
+            <div class="fg"><label class="fl">Full Name</label><input class="fi" id="set-name" type="text" value="Alex Morgan"/></div>
+            <div class="fg"><label class="fl">Email</label><input class="fi" id="set-email" type="email" value="alex@company.com"/></div>
+            <div class="fg"><label class="fl">Company</label><input class="fi" id="set-company" type="text" value="Acme Corp"/></div>
+            <div class="fg"><label class="fl">Time Zone</label>
+              <select class="fi"><option>UTC+05:30 India (IST)</option><option>UTC-05:00 Eastern (EST)</option><option>UTC+00:00 London (GMT)</option><option>UTC+08:00 Singapore (SGT)</option></select>
+            </div>
+            <button class="btn primary" onclick="saveProfile()" style="width:100%;justify-content:center;height:38px;">Save Changes</button>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">Change Password</div></div>
+            <div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" placeholder="••••••••"/></div>
+            <div class="fg"><label class="fl">New Password</label><input class="fi" type="password" id="new-pwd" placeholder="Min 8 characters"/></div>
+            <div class="fg"><label class="fl">Confirm Password</label><input class="fi" type="password" id="conf-pwd" placeholder="Repeat new password"/></div>
+            <button class="btn primary" onclick="changePassword()" style="width:100%;justify-content:center;height:38px;">Update Password</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="ch"><div class="ct">Notifications</div></div>
+            <div id="notif-toggles"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct" style="color:var(--red);">Danger Zone</div></div>
+            <div style="background:var(--red-bg);border:1px solid rgba(240,82,82,.2);border-radius:var(--r);padding:14px;margin-bottom:12px;">
+              <div style="font-size:13px;font-weight:500;color:var(--red);margin-bottom:4px;">Cancel Subscription</div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Your account will downgrade at end of billing period.</div>
+              <button class="btn danger" onclick="showToast('⚠️','Contact support to cancel subscription')">Cancel Subscription</button>
+            </div>
+            <div style="background:var(--red-bg);border:1px solid rgba(240,82,82,.2);border-radius:var(--r);padding:14px;">
+              <div style="font-size:13px;font-weight:500;color:var(--red);margin-bottom:4px;">Delete Account</div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Permanently delete all data. Cannot be undone.</div>
+              <button class="btn danger" onclick="showToast('🚫','Contact support to delete account')">Delete Account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Invoice -->
+<div class="mo" id="modal-inv">
+  <div class="mb">
+    <div class="mt"><span id="inv-mt">Create Invoice</span><button class="mc2" onclick="closeModal('modal-inv')">×</button></div>
+    <input type="hidden" id="inv-eid"/>
+    <div class="fg"><label class="fl">Description</label><input class="fi" id="inv-desc" type="text" placeholder="e.g. Business Pro · June 2026"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Amount ($)</label><input class="fi" id="inv-amt" type="number" placeholder="149.00" min="0" step="0.01"/></div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fi" id="inv-status"><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Date</label><input class="fi" id="inv-date" type="date"/></div>
+      <div class="fg"><label class="fl">Bill To</label>
+        <select class="fi" id="inv-billto"><option>Alex Morgan</option><option>Jamie Chen</option><option>Sam Rivera</option><option>Taylor Smith</option></select>
+      </div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeModal('modal-inv')">Cancel</button><button class="btn primary" onclick="saveInvoice()">Save Invoice</button></div>
+  </div>
+</div>
+
+<!-- User -->
+<div class="mo" id="modal-user">
+  <div class="mb">
+    <div class="mt"><span id="user-mt">Invite Member</span><button class="mc2" onclick="closeModal('modal-user')">×</button></div>
+    <input type="hidden" id="user-eid"/>
+    <div class="fr">
+      <div class="fg"><label class="fl">First Name</label><input class="fi" id="u-fname" type="text" placeholder="Jordan"/></div>
+      <div class="fg"><label class="fl">Last Name</label><input class="fi" id="u-lname" type="text" placeholder="Kim"/></div>
+    </div>
+    <div class="fg"><label class="fl">Email</label><input class="fi" id="u-email" type="email" placeholder="jordan@company.com"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Role</label>
+        <select class="fi" id="u-role"><option value="admin">Admin</option><option value="manager">Manager</option><option value="customer">Customer</option></select>
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fi" id="u-status"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeModal('modal-user')">Cancel</button><button class="btn primary" onclick="saveUser()">Save</button></div>
+  </div>
+</div>
+
+<!-- Payment -->
+<div class="mo" id="modal-pay">
+  <div class="mb">
+    <div class="mt">Add Payment Method<button class="mc2" onclick="closeModal('modal-pay')">×</button></div>
+    <div class="fg"><label class="fl">Cardholder Name</label><input class="fi" id="pay-name" type="text" placeholder="Alex Morgan"/></div>
+    <div class="fg"><label class="fl">Card Number</label><input class="fi" id="pay-num" type="text" placeholder="•••• •••• •••• ••••" maxlength="19" oninput="fmtCard(this)"/></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Expiry (MM/YY)</label><input class="fi" id="pay-exp" type="text" placeholder="MM/YY" maxlength="5"/></div>
+      <div class="fg"><label class="fl">CVV</label><input class="fi" id="pay-cvv" type="text" placeholder="•••" maxlength="4"/></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeModal('modal-pay')">Cancel</button><button class="btn primary" onclick="addCard()">Add Card</button></div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="mo" id="modal-confirm">
+  <div class="mb" style="max-width:360px;">
+    <div class="mt">Confirm Delete<button class="mc2" onclick="closeModal('modal-confirm')">×</button></div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:20px;" id="confirm-msg">Are you sure? This cannot be undone.</p>
+    <div class="mf"><button class="btn" onclick="closeModal('modal-confirm')">Cancel</button><button class="btn danger" id="confirm-ok">Delete</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-ic">✓</span><span id="t-msg">Done</span></div>
+
+<script>
+// ═══ DATA ═══
+let INVOICES=[
+  {id:'INV-2026-042',desc:'Business Pro · May 2026',date:'2026-05-01',amount:149,status:'paid'},
+  {id:'INV-2026-041',desc:'Business Pro · Apr 2026',date:'2026-04-01',amount:149,status:'paid'},
+  {id:'INV-2026-040',desc:'Add-on: Extra 100GB Storage',date:'2026-03-22',amount:19,status:'paid'},
+  {id:'INV-2026-039',desc:'Business Pro · Mar 2026',date:'2026-03-01',amount:149,status:'paid'},
+  {id:'INV-2026-038',desc:'Business Pro · Feb 2026',date:'2026-02-01',amount:149,status:'pending'},
+  {id:'INV-2026-037',desc:'Add-on: API Boost 100K calls',date:'2026-01-18',amount:39,status:'failed'},
+  {id:'INV-2026-036',desc:'Business Pro · Jan 2026',date:'2026-01-01',amount:149,status:'paid'},
+  {id:'INV-2026-035',desc:'Business Pro · Dec 2025',date:'2025-12-01',amount:149,status:'refunded'},
+  {id:'INV-2025-034',desc:'Business Pro · Nov 2025',date:'2025-11-01',amount:149,status:'paid'},
+  {id:'INV-2025-033',desc:'Business Pro · Oct 2025',date:'2025-10-01',amount:149,status:'paid'},
+  {id:'INV-2025-032',desc:'Starter Plan · Sep 2025',date:'2025-09-01',amount:29,status:'paid'},
+  {id:'INV-2025-031',desc:'Starter Plan · Aug 2025',date:'2025-08-01',amount:29,status:'paid'},
+];
+let USERS=[
+  {name:'Alex Morgan',email:'alex@company.com',role:'superadmin',status:'active',joined:'Jan 2024'},
+  {name:'Jamie Chen',email:'jamie@company.com',role:'admin',status:'active',joined:'Mar 2024'},
+  {name:'Sam Rivera',email:'sam@company.com',role:'manager',status:'active',joined:'May 2024'},
+  {name:'Taylor Smith',email:'taylor@company.com',role:'customer',status:'active',joined:'Jun 2024'},
+  {name:'Jordan Lee',email:'jordan@company.com',role:'manager',status:'active',joined:'Jul 2024'},
+  {name:'Casey Park',email:'casey@company.com',role:'customer',status:'inactive',joined:'Aug 2024'},
+  {name:'Morgan Wu',email:'morgan@company.com',role:'admin',status:'active',joined:'Sep 2024'},
+  {name:'Riley Patel',email:'riley@company.com',role:'customer',status:'active',joined:'Oct 2024'},
+];
+let PAYMENTS=[{brand:'VISA',last4:'4242',expiry:'09/27',def:true},{brand:'MC',last4:'8888',expiry:'03/28',def:false}];
+let NOTIFS=[
+  {icon:'💳',text:'Payment of $149 received — INV-2026-042',time:'2 min ago',unread:true},
+  {icon:'⚠️',text:'Invoice INV-2026-038 is overdue',time:'1 hour ago',unread:true},
+  {icon:'👤',text:'Riley Patel joined as Customer',time:'Yesterday',unread:true},
+  {icon:'📈',text:'Revenue up 12.4% this month',time:'2 days ago',unread:false},
+  {icon:'🔁',text:'Subscription auto-renewed',time:'May 1',unread:false},
+];
+const NOTIF_SETTINGS=[
+  {label:'Payment received',desc:'When payment is processed',on:true},
+  {label:'Invoice due reminder',desc:'3 days before due date',on:true},
+  {label:'New user joined',desc:'When a team member signs up',on:true},
+  {label:'Failed payments',desc:'Immediate alert on failure',on:true},
+  {label:'Weekly digest',desc:'Summary every Monday',on:false},
+];
+const PLANS={
+  starter:{name:'Starter',price:29,seats:5,storage:'50GB',api:'5K/mo',features:['5 users','50GB storage','5K API calls/mo','Email support']},
+  pro:{name:'Business Pro',price:149,seats:25,storage:'500GB',api:'50K/mo',features:['25 users','500GB storage','50K API calls/mo','Priority support','Analytics']},
+  enterprise:{name:'Enterprise',price:null,seats:'∞',storage:'Unlimited',api:'Unlimited',features:['Unlimited users','Unlimited storage','Unlimited API','24/7 support','Custom SLA']},
+};
+const ROLE_DATA={
+  superadmin:{label:'Super Admin',short:'SA',color:'rgba(108,99,255,.2)',tc:'var(--accent2)',name:'Alex Morgan',
+    stats:[{l:'Total Revenue',v:'$84,320',c:'↑ +12.4% this month',d:'up',col:'green',i:'💰'},{l:'Active Subscriptions',v:'1,248',c:'↑ +38 this week',d:'up',col:'purple',i:'📊'},{l:'Pending Invoices',v:'$6,140',c:'↓ 14 invoices',d:'down',col:'amber',i:'📄'},{l:'Churn Rate',v:'2.1%',c:'↑ -0.3% vs last month',d:'up',col:'blue',i:'📉'}],
+    usage:[{l:'API Calls',u:38200,t:50000,col:'blue'},{l:'Storage',u:312,t:500,un:'GB',col:'green'},{l:'Active Seats',u:21,t:25,col:'amber'},{l:'Bandwidth',u:890,t:1000,un:'GB',col:'red'}],
+    nav:{users:true,perms:true,plans:true},inv:true,users:true},
+  admin:{label:'Admin',short:'AD',color:'rgba(56,189,248,.15)',tc:'var(--blue)',name:'Jamie Chen',
+    stats:[{l:'Team Revenue',v:'$28,410',c:'↑ +8.2% this month',d:'up',col:'green',i:'💰'},{l:'Team Members',v:'18',c:'↑ +2 this week',d:'up',col:'blue',i:'👥'},{l:'Open Invoices',v:'$2,800',c:'↓ 6 invoices',d:'down',col:'amber',i:'📄'},{l:'Budget Used',v:'67%',c:'↑ On track',d:'up',col:'purple',i:'📊'}],
+    usage:[{l:'API Calls',u:22000,t:50000,col:'blue'},{l:'Storage',u:180,t:500,un:'GB',col:'green'},{l:'Active Seats',u:18,t:25,col:'amber'}],
+    nav:{users:true,perms:true,plans:true},inv:true,users:true},
+  manager:{label:'Manager',short:'MG',color:'rgba(245,166,35,.15)',tc:'var(--amber)',name:'Sam Rivera',
+    stats:[{l:'Team Spend',v:'$9,200',c:'↑ This quarter',d:'up',col:'amber',i:'💰'},{l:'My Team',v:'6',c:'members',d:'up',col:'green',i:'👥'},{l:'Invoices',v:'8',c:'this month',d:'up',col:'blue',i:'📄'}],
+    usage:[{l:'API Calls',u:8400,t:50000,col:'blue'},{l:'Storage',u:45,t:500,un:'GB',col:'green'},{l:'Active Seats',u:6,t:25,col:'amber'}],
+    nav:{users:false,perms:false,plans:false},inv:false,users:false},
+  customer:{label:'Customer',short:'CU',color:'rgba(34,201,138,.1)',tc:'var(--green)',name:'Taylor Smith',
+    stats:[{l:'Current Plan',v:'Pro',c:'↑ Active',d:'up',col:'green',i:'💎'},{l:'Next Invoice',v:'$149',c:'↑ Due Jun 1',d:'up',col:'blue',i:'📄'},{l:'Total Paid',v:'$1,342',c:'↑ All time',d:'up',col:'purple',i:'✅'}],
+    usage:[{l:'API Calls',u:3200,t:5000,col:'blue'},{l:'Storage',u:18,t:50,un:'GB',col:'green'},{l:'Active Seats',u:3,t:5,col:'amber'}],
+    nav:{users:false,perms:false,plans:true},inv:false,users:false},
+};
+const PERMS=[
+  {a:'View Dashboard',sa:1,ad:1,mg:1,cu:1},{a:'View Invoices',sa:1,ad:1,mg:1,cu:1},
+  {a:'Download Invoices',sa:1,ad:1,mg:1,cu:1},{a:'Create Invoices',sa:1,ad:1,mg:0,cu:0},
+  {a:'Edit Invoices',sa:1,ad:1,mg:0,cu:0},{a:'Delete Invoices',sa:1,ad:0,mg:0,cu:0},
+  {a:'Manage Plans',sa:1,ad:1,mg:0,cu:0},{a:'Manage Users',sa:1,ad:1,mg:0,cu:0},
+  {a:'Assign Roles',sa:1,ad:0,mg:0,cu:0},{a:'View All Revenue',sa:1,ad:1,mg:0,cu:0},
+  {a:'Delete Records',sa:1,ad:0,mg:0,cu:0},{a:'Export Data',sa:1,ad:1,mg:1,cu:0},
+  {a:'View Permissions',sa:1,ad:1,mg:0,cu:0},{a:'Manage Settings',sa:1,ad:1,mg:1,cu:1},
+];
+const MONTHS_ALL=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+const REV_ALL=[38,44,50,46,59,63,58,70,66,77,80,84];
+let currentRole='superadmin',currentPlan='pro',currentInvTab='all',invCtr=43;
+
+// ═══ INIT ═══
+function init(){
+  renderStats();renderChart();renderUsage();
+  renderInvoices();renderUsers();renderPerms();
+  renderPlans();renderPayments();renderBillSum();
+  renderNotifs();renderNotifToggles();updateBadge();
+}
+
+// ═══ ROLE SWITCH ═══
+function switchRole(role,btn){
+  currentRole=role;
+  document.querySelectorAll('.rb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const r=ROLE_DATA[role];
+  ['sb-av','tb-av'].forEach(id=>{const e=document.getElementById(id);e.textContent=r.short;e.style.background=r.color;e.style.color=r.tc;});
+  document.getElementById('sb-name').textContent=r.name;
+  document.getElementById('sb-role').textContent=r.label;
+  document.getElementById('tb-name').textContent=r.name;
+  document.getElementById('dash-h').textContent=`Welcome back, ${r.name.split(' ')[0]} 👋`;
+  document.getElementById('nav-users').style.display=r.nav.users?'':'none';
+  document.getElementById('nav-perms').style.display=r.nav.perms?'':'none';
+  document.getElementById('nav-plans').style.display=r.nav.plans?'':'none';
+  document.getElementById('new-inv-btn').style.display=r.inv?'':'none';
+  document.getElementById('add-user-btn').style.display=r.users?'':'none';
+  // set-name sync
+  document.getElementById('set-name').value=r.name;
+  renderStats();renderUsage();
+  showToast('🔄',`Switched to ${r.label} view`);
+}
+
+// ═══ STATS ═══
+function renderStats(){
+  const r=ROLE_DATA[currentRole];
+  document.getElementById('stats-grid').innerHTML=r.stats.map(s=>`
+    <div class="sc ${s.col}"><div class="sc-ic">${s.i}</div>
+    <div class="sc-label">${s.l}</div><div class="sc-val">${s.v}</div>
+    <div class="sc-chg ${s.d}">${s.c}</div></div>`).join('');
+}
+
+// ═══ CHART ═══
+function renderChart(){
+  const n=parseInt(document.getElementById('chart-range').value);
+  const mos=MONTHS_ALL.slice(-n),rev=REV_ALL.slice(-n),mx=Math.max(...rev);
+  document.getElementById('rev-chart').innerHTML=rev.map((v,i)=>`
+    <div class="bc ${i===rev.length-1?'hl':''}" style="height:${Math.round(v/mx*100)}%"
+      onmouseover="document.getElementById('chart-tip').textContent='${mos[i]}: $${v}K revenue'"
+      onmouseout="document.getElementById('chart-tip').textContent=''"></div>`).join('');
+  document.getElementById('chart-lbl').innerHTML=mos.map(m=>`<div class="clabel">${m}</div>`).join('');
+}
+
+// ═══ USAGE ═══
+function renderUsage(){
+  const u=ROLE_DATA[currentRole].usage;
+  document.getElementById('usage-bars').innerHTML=u.map(x=>{
+    const pct=Math.round(x.u/x.t*100),un=x.un||'',col=pct>88?'red':pct>68?'amber':x.col;
+    const fmt=v=>v>=1000?(v/1000).toFixed(1)+'K':v+un;
+    return `<div class="ui"><div class="ut"><span class="ul">${x.l}</span><span class="uv">${fmt(x.u)} / ${fmt(x.t)} · ${pct}%</span></div>
+    <div class="bt"><div class="bf ${col}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+
+// ═══ INVOICES ═══
+function renderInvoices(){
+  const q=(document.getElementById('inv-search').value||'').toLowerCase();
+  let rows=INVOICES.slice();
+  if(currentInvTab!=='all') rows=rows.filter(i=>i.status===currentInvTab);
+  if(q) rows=rows.filter(i=>i.id.toLowerCase().includes(q)||i.desc.toLowerCase().includes(q));
+  // Summary
+  const cnt={paid:0,pending:0,failed:0,refunded:0};
+  INVOICES.forEach(i=>{if(cnt[i.status]!==undefined)cnt[i.status]++;});
+  document.getElementById('inv-summary').innerHTML=Object.entries(cnt).map(([k,v])=>
+    `<span class="badge ${k}" style="cursor:pointer;font-size:12px;" onclick="switchInvTabD('${k}')">${k.charAt(0).toUpperCase()+k.slice(1)}: ${v}</span>`).join('');
+  const tbody=document.getElementById('inv-tbody'),empty=document.getElementById('inv-empty');
+  if(!rows.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const canEdit=currentRole==='superadmin'||currentRole==='admin';
+  const canDel=currentRole==='superadmin';
+  tbody.innerHTML=rows.map(inv=>`<tr>
+    <td><span style="font-family:var(--mono);font-size:12px;color:var(--accent2);">${inv.id}</span></td>
+    <td style="color:var(--text2);max-width:180px;">${inv.desc}</td>
+    <td style="color:var(--text3);">${fmtDate(inv.date)}</td>
+    <td><span class="amount">$${inv.amount.toFixed(2)}</span></td>
+    <td><span class="badge ${inv.status}">${inv.status.charAt(0).toUpperCase()+inv.status.slice(1)}</span></td>
+    <td style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="btn sm" onclick="dlPDF('${inv.id}')">⬇ PDF</button>
+      ${canEdit?`<button class="btn sm" onclick="editInv('${inv.id}')">✏️</button>`:''}
+      ${canDel?`<button class="btn sm danger" onclick="delItem('inv','${inv.id}')">🗑</button>`:''}
+    </td></tr>`).join('');
+  updateBadge();
+}
+function switchInvTab(tab,el){
+  currentInvTab=tab;
+  document.querySelectorAll('#inv-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');renderInvoices();
+}
+function switchInvTabD(tab){
+  currentInvTab=tab;
+  document.querySelectorAll('#inv-tabs .tab').forEach(t=>t.classList.toggle('active',t.textContent.toLowerCase()===tab));
+  renderInvoices();
+}
+function updateBadge(){
+  const n=INVOICES.filter(i=>i.status==='pending'||i.status==='failed').length;
+  const b=document.getElementById('inv-badge');b.textContent=n;b.style.display=n?'':'none';
+}
+function openInvModal(eid){
+  document.getElementById('inv-eid').value=eid||'';
+  if(eid){
+    const inv=INVOICES.find(i=>i.id===eid);
+    document.getElementById('inv-mt').textContent='Edit Invoice';
+    document.getElementById('inv-desc').value=inv.desc;
+    document.getElementById('inv-amt').value=inv.amount;
+    document.getElementById('inv-status').value=inv.status;
+    document.getElementById('inv-date').value=inv.date;
+  } else {
+    document.getElementById('inv-mt').textContent='Create Invoice';
+    document.getElementById('inv-desc').value='';
+    document.getElementById('inv-amt').value='';
+    document.getElementById('inv-status').value='pending';
+    document.getElementById('inv-date').value=new Date().toISOString().split('T')[0];
+  }
+  openModal('modal-inv');
+}
+function editInv(id){openInvModal(id);}
+function saveInvoice(){
+  const eid=document.getElementById('inv-eid').value;
+  const desc=document.getElementById('inv-desc').value.trim();
+  const amount=parseFloat(document.getElementById('inv-amt').value);
+  const status=document.getElementById('inv-status').value;
+  const date=document.getElementById('inv-date').value;
+  if(!desc||isNaN(amount)||!date){showToast('⚠️','Please fill all fields');return;}
+  if(eid){
+    const idx=INVOICES.findIndex(i=>i.id===eid);
+    INVOICES[idx]={...INVOICES[idx],desc,amount,status,date};
+    showToast('✅','Invoice updated!');
+  } else {
+    const id=`INV-2026-0${invCtr++}`;
+    INVOICES.unshift({id,desc,amount,status,date});
+    showToast('✅',`Invoice ${id} created!`);
+  }
+  closeModal('modal-inv');renderInvoices();renderBillSum();
+}
+function dlPDF(id){
+  const inv=INVOICES.find(i=>i.id===id);
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>${id}</title>
+  <style>body{font-family:Arial,sans-serif;max-width:680px;margin:48px auto;color:#111;}
+  .logo{display:flex;align-items:center;gap:10px;margin-bottom:40px;}
+  .logo svg{flex-shrink:0;}
+  .logo-t{font-size:22px;font-weight:700;color:#6c63ff;}
+  h1{font-size:28px;font-weight:700;margin-bottom:8px;}
+  .meta{color:#666;font-size:14px;margin-bottom:32px;}
+  table{width:100%;border-collapse:collapse;margin:24px 0;}
+  td,th{padding:14px 16px;border:1px solid #eee;font-size:14px;}
+  th{background:#f8f8f8;font-weight:600;text-align:left;}
+  .total{text-align:right;font-size:18px;font-weight:700;color:#6c63ff;margin-top:8px;}
+  .badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;background:#d4f7ea;color:#0f6e56;margin-left:10px;}
+  .footer{margin-top:48px;padding-top:16px;border-top:1px solid #eee;font-size:12px;color:#999;}
+  </style></head><body>
+  <div class="logo">
+    <svg width="40" height="40" viewBox="0 0 56 56" fill="none">
+      <rect width="56" height="56" rx="14" fill="#6c63ff"/>
+      <path d="M12 14h18a7 7 0 0 1 0 14H12V14z" fill="white" opacity="0.92"/>
+      <path d="M12 28h20a7 7 0 0 1 0 14H12V28z" fill="white"/>
+      <circle cx="40" cy="38" r="5" fill="#22c98a"/>
+    </svg>
+    <span class="logo-t">BillFlow</span>
+  </div>
+  <h1>Invoice <span class="badge">${inv.status.toUpperCase()}</span></h1>
+  <div class="meta"><strong>Invoice ID:</strong> ${id}<br/><strong>Issue Date:</strong> ${fmtDate(inv.date)}<br/><strong>Billed to:</strong> ${document.getElementById('inv-billto').value||'Account Holder'}</div>
+  <table><thead><tr><th>Description</th><th>Qty</th><th>Amount</th></tr></thead>
+  <tbody><tr><td>${inv.desc}</td><td>1</td><td>$${inv.amount.toFixed(2)}</td></tr></tbody></table>
+  <div class="total">Total Due: $${inv.amount.toFixed(2)}</div>
+  <div class="footer">BillFlow · billing@billflow.io · Thank you for your business!</div>
+  <script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+  w.document.close();
+  showToast('📥',`Opening ${id} for print/save…`);
+}
+function exportCSV(){
+  const hdr='Invoice ID,Description,Date,Amount,Status';
+  const rows=INVOICES.map(i=>`${i.id},"${i.desc}",${fmtDate(i.date)},$${i.amount.toFixed(2)},${i.status}`);
+  const blob=new Blob([[hdr,...rows].join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='billflow-invoices.csv';a.click();
+  showToast('📤','Downloading invoices CSV…');
+}
+
+// ═══ USERS ═══
+function renderUsers(){
+  const q=(document.getElementById('user-search').value||'').toLowerCase();
+  const rf=document.getElementById('role-filter').value;
+  let rows=USERS.slice();
+  if(rf!=='all') rows=rows.filter(u=>u.role===rf);
+  if(q) rows=rows.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  const clr={superadmin:'var(--accent)',admin:'var(--blue)',manager:'var(--amber)',customer:'var(--green)'};
+  const bg={superadmin:'rgba(108,99,255,.2)',admin:'rgba(56,189,248,.15)',manager:'rgba(245,166,35,.15)',customer:'rgba(34,201,138,.1)'};
+  const tbody=document.getElementById('users-tbody'),empty=document.getElementById('users-empty');
+  if(!rows.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const canEdit=currentRole==='superadmin'||currentRole==='admin';
+  tbody.innerHTML=rows.map(u=>{
+    const idx=USERS.indexOf(u);
+    const ini=u.name.split(' ').map(n=>n[0]).join('');
+    const rl=u.role==='superadmin'?'Super Admin':u.role.charAt(0).toUpperCase()+u.role.slice(1);
+    return `<tr>
+      <td><span class="avsm" style="background:${bg[u.role]};color:${clr[u.role]};">${ini}</span>${u.name}</td>
+      <td style="color:var(--text2);font-family:var(--mono);font-size:12px;">${u.email}</td>
+      <td><span class="rt ${u.role}">${rl}</span></td>
+      <td><span class="badge ${u.status}">${u.status}</span></td>
+      <td style="color:var(--text3);">${u.joined}</td>
+      <td style="display:flex;gap:5px;">
+        ${canEdit?`<button class="btn sm" onclick="editUser(${idx})">✏️ Edit</button>`:''}
+        ${u.role!=='superadmin'&&canEdit?`<button class="btn sm danger" onclick="delItem('user',${idx})">🗑</button>`:''}
+      </td></tr>`;
+  }).join('');
+}
+function openUserModal(eidx){
+  document.getElementById('user-eid').value=eidx!=null?eidx:'';
+  if(eidx!=null){
+    const u=USERS[eidx];
+    document.getElementById('user-mt').textContent='Edit User';
+    const p=u.name.split(' ');
+    document.getElementById('u-fname').value=p[0]||'';
+    document.getElementById('u-lname').value=p.slice(1).join(' ')||'';
+    document.getElementById('u-email').value=u.email;
+    document.getElementById('u-role').value=u.role==='superadmin'?'admin':u.role;
+    document.getElementById('u-status').value=u.status;
+  } else {
+    document.getElementById('user-mt').textContent='Invite Member';
+    ['u-fname','u-lname','u-email'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('u-role').value='customer';
+    document.getElementById('u-status').value='active';
+  }
+  openModal('modal-user');
+}
+function editUser(idx){openUserModal(idx);}
+function saveUser(){
+  const eid=document.getElementById('user-eid').value;
+  const fname=document.getElementById('u-fname').value.trim();
+  const lname=document.getElementById('u-lname').value.trim();
+  const email=document.getElementById('u-email').value.trim();
+  const role=document.getElementById('u-role').value;
+  const status=document.getElementById('u-status').value;
+  if(!fname||!email){showToast('⚠️','Name and email required');return;}
+  const name=`${fname} ${lname}`.trim();
+  if(eid!==''){
+    USERS[parseInt(eid)]={...USERS[parseInt(eid)],name,email,role,status};
+    showToast('✅',`${name} updated!`);
+  } else {
+    const mon=new Date().toLocaleString('en',{month:'short',year:'numeric'});
+    USERS.push({name,email,role,status,joined:mon});
+    showToast('✅',`Invite sent to ${email}!`);
+  }
+  closeModal('modal-user');renderUsers();
+}
+
+// ═══ DELETE CONFIRM ═══
+function delItem(type,id){
+  document.getElementById('confirm-msg').textContent=type==='inv'?`Delete invoice ${id}? Cannot be undone.`:`Remove this user? Cannot be undone.`;
+  document.getElementById('confirm-ok').onclick=()=>{
+    if(type==='inv'){INVOICES=INVOICES.filter(i=>i.id!==id);renderInvoices();renderBillSum();showToast('🗑','Invoice deleted');}
+    else{USERS.splice(parseInt(id),1);renderUsers();showToast('🗑','User removed');}
+    closeModal('modal-confirm');
+  };
+  openModal('modal-confirm');
+}
+
+// ═══ PLANS ═══
+function renderPlans(){
+  const keys=['starter','pro','enterprise'];
+  document.getElementById('plan-cards').innerHTML=keys.map(k=>{
+    const p=PLANS[k],cur=k===currentPlan;
+    return `<div class="po ${cur?'current':''}" onclick="selectPlan('${k}')">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:8px;${cur?'margin-top:12px;':''}font-weight:500;">${p.name}</div>
+      <div style="font-size:26px;font-weight:600;font-family:var(--mono);letter-spacing:-1px;">${p.price?'$'+p.price:'Custom'}<span style="font-size:13px;font-weight:400;color:var(--text2);">${p.price?'/mo':''}</span></div>
+      <ul style="list-style:none;margin:12px 0 16px;display:flex;flex-direction:column;gap:5px;">
+        ${p.features.map(f=>`<li style="font-size:12px;color:var(--text2);"><span style="color:var(--green);margin-right:6px;">✓</span>${f}</li>`).join('')}
+      </ul>
+      ${cur?'<button class="btn success" style="width:100%;justify-content:center;">✓ Current Plan</button>'
+           :k==='enterprise'?'<button class="btn" style="width:100%;justify-content:center;" onclick="event.stopPropagation();showToast(\'📞\',\'Connecting to sales…\')">Contact Sales</button>'
+           :`<button class="btn primary" style="width:100%;justify-content:center;" onclick="event.stopPropagation();selectPlan('${k}')">Upgrade →</button>`}
+    </div>`;
+  }).join('');
+  // Update dashboard plan card
+  const p=PLANS[currentPlan];
+  if(document.getElementById('dp-name')){
+    document.getElementById('dp-name').textContent=p.name;
+    document.getElementById('dp-price').textContent=p.price?`$${p.price}/mo · renews Jun 1, 2026`:'Custom · renews Jun 1, 2026';
+    document.getElementById('dp-feats').innerHTML=`<div class="pfeat">Seats: <span>${p.seats}</span></div><div class="pfeat">Storage: <span>${p.storage}</span></div><div class="pfeat">API: <span>${p.api}</span></div>`;
+  }
+}
+function selectPlan(k){
+  if(k===currentPlan){showToast('ℹ️','You are already on this plan');return;}
+  if(k==='enterprise'){showToast('📞','Connecting to sales team…');return;}
+  currentPlan=k;renderPlans();renderBillSum();showToast('🎉',`Switched to ${PLANS[k].name}!`);
+}
+
+// ═══ PAYMENTS ═══
+function renderPayments(){
+  const bc={VISA:'#1a1f71',MC:'#eb001b',AMEX:'#2e77bc'};
+  document.getElementById('pay-list').innerHTML=PAYMENTS.map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 0;${i<PAYMENTS.length-1?'border-bottom:1px solid var(--border);':''}">
+      <div style="background:var(--bg3);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:700;color:${bc[c.brand]||'var(--text2)'};">${c.brand}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:500;">•••• •••• •••• ${c.last4}</div>
+        <div style="font-size:11px;color:var(--text3);">Expires ${c.expiry}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        ${c.def?'<span class="badge paid">Default</span>':`<button class="btn sm" onclick="setDef(${i})">Set Default</button>`}
+        <button class="btn sm danger" onclick="rmCard(${i})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+function setDef(idx){PAYMENTS.forEach((c,i)=>c.def=i===idx);renderPayments();showToast('✅','Default payment updated');}
+function rmCard(idx){
+  if(PAYMENTS[idx].def&&PAYMENTS.length>1){showToast('⚠️','Cannot remove default card');return;}
+  PAYMENTS.splice(idx,1);renderPayments();showToast('🗑','Card removed');
+}
+function fmtCard(el){
+  let v=el.value.replace(/\D/g,'').substring(0,16);
+  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+}
+function addCard(){
+  const n=document.getElementById('pay-name').value.trim();
+  const num=document.getElementById('pay-num').value.replace(/\s/g,'');
+  const exp=document.getElementById('pay-exp').value.trim();
+  if(!n||num.length<16||exp.length<5){showToast('⚠️','Please fill all card details');return;}
+  const brand=num.startsWith('4')?'VISA':num.startsWith('5')?'MC':'VISA';
+  PAYMENTS.push({brand,last4:num.slice(-4),expiry:exp,def:false});
+  renderPayments();closeModal('modal-pay');showToast('✅','Card added successfully!');
+}
+function renderBillSum(){
+  const paid=INVOICES.filter(i=>i.status==='paid').reduce((a,i)=>a+i.amount,0);
+  const pend=INVOICES.filter(i=>i.status==='pending').reduce((a,i)=>a+i.amount,0);
+  const fail=INVOICES.filter(i=>i.status==='failed').length;
+  document.getElementById('bill-sum').innerHTML=`
+    <div style="background:var(--bg3);border-radius:var(--r);padding:16px;text-align:center;">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Total Paid</div>
+      <div style="font-size:22px;font-weight:600;font-family:var(--mono);color:var(--green);">$${paid.toFixed(2)}</div>
+    </div>
+    <div style="background:var(--bg3);border-radius:var(--r);padding:16px;text-align:center;">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Pending</div>
+      <div style="font-size:22px;font-weight:600;font-family:var(--mono);color:var(--amber);">$${pend.toFixed(2)}</div>
+    </div>
+    <div style="background:var(--bg3);border-radius:var(--r);padding:16px;text-align:center;">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Failed</div>
+      <div style="font-size:22px;font-weight:600;font-family:var(--mono);color:var(--red);">${fail} invoice${fail!==1?'s':''}</div>
+    </div>`;
+}
+
+// ═══ PERMS ═══
+function renderPerms(){
+  const roles=['sa','ad','mg','cu'],labels=['Super Admin','Admin','Manager','Customer'],colors=['var(--accent2)','var(--blue)','var(--amber)','var(--green)'];
+  let h=`<div class="ph" style="text-align:left;">Permission</div>`;
+  labels.forEach((l,i)=>h+=`<div class="ph" style="color:${colors[i]};text-align:center;">${l}</div>`);
+  PERMS.forEach((p,ri)=>{
+    const bg=ri%2===0?'background:rgba(255,255,255,.015);':'';
+    h+=`<div class="pc" style="color:var(--text2);${bg}">${p.a}</div>`;
+    roles.forEach(r=>h+=`<div class="pc" style="justify-content:center;${bg}">${p[r]?'<span class="ck">✓</span>':'<span class="cx">—</span>'}</div>`);
+  });
+  document.getElementById('perm-grid').innerHTML=h;
+}
+
+// ═══ NOTIFICATIONS ═══
+function renderNotifs(){
+  document.getElementById('notif-list').innerHTML=NOTIFS.length?NOTIFS.map((n,i)=>`
+    <div style="display:flex;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;background:${n.unread?'var(--accent-glow)':'transparent'};"
+      onclick="readN(${i})" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='${n.unread?'var(--accent-glow)':'transparent'}'">
+      <div style="font-size:18px;flex-shrink:0;">${n.icon}</div>
+      <div style="flex:1;"><div style="font-size:12.5px;color:var(--text);line-height:1.4;">${n.text}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px;">${n.time}</div></div>
+      ${n.unread?'<div style="width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:6px;flex-shrink:0;"></div>':''}
+    </div>`).join(''):'<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px;">All caught up ✓</div>';
+  const u=NOTIFS.filter(n=>n.unread).length;
+  document.getElementById('ndot').style.display=u?'':'none';
+}
+function readN(i){NOTIFS[i].unread=false;renderNotifs();}
+function markAllRead(){NOTIFS.forEach(n=>n.unread=false);renderNotifs();closeDD();}
+function renderNotifToggles(){
+  document.getElementById('notif-toggles').innerHTML=NOTIF_SETTINGS.map((s,i)=>`
+    <div class="sr">
+      <div><div style="font-size:13px;font-weight:500;">${s.label}</div><div style="font-size:12px;color:var(--text3);">${s.desc}</div></div>
+      <label class="toggle"><input type="checkbox" ${s.on?'checked':''} onchange="NOTIF_SETTINGS[${i}].on=this.checked;showToast('🔔','Notification preference saved')"/>
+        <span class="tsl"></span></label>
+    </div>`).join('');
+}
+
+// ═══ SETTINGS ═══
+function saveProfile(){
+  const name=document.getElementById('set-name').value.trim();
+  if(!name){showToast('⚠️','Name cannot be empty');return;}
+  ROLE_DATA[currentRole].name=name;
+  document.getElementById('sb-name').textContent=name;
+  document.getElementById('tb-name').textContent=name;
+  document.getElementById('dash-h').textContent=`Welcome back, ${name.split(' ')[0]} 👋`;
+  showToast('✅','Profile saved!');
+}
+function changePassword(){
+  const np=document.getElementById('new-pwd').value;
+  const cp=document.getElementById('conf-pwd').value;
+  if(!np){showToast('⚠️','Enter a new password');return;}
+  if(np.length<8){showToast('⚠️','Password must be at least 8 characters');return;}
+  if(np!==cp){showToast('⚠️','Passwords do not match');return;}
+  document.getElementById('new-pwd').value='';document.getElementById('conf-pwd').value='';
+  showToast('🔑','Password updated successfully!');
+}
+
+// ═══ NAVIGATION ═══
+function showPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  const t={dashboard:['Billing Dashboard','Overview of your billing activity'],invoices:['Invoice History','Download and manage your invoices'],plans:['Plans & Billing','Manage subscription and payments'],users:['User Management','Manage team members and roles'],permissions:['Role Permissions','Access control matrix'],settings:['Account Settings','Manage profile and preferences']};
+  document.getElementById('tb-title').textContent=t[id][0];
+  document.getElementById('tb-sub').textContent=t[id][1];
+  closeDD();
+}
+
+// ═══ DROPDOWNS ═══
+function toggleNotif(e){e.stopPropagation();const p=document.getElementById('notif-panel');document.getElementById('profile-panel').style.display='none';p.style.display=p.style.display==='none'?'block':'none';}
+function toggleProfile(e){e.stopPropagation();const p=document.getElementById('profile-panel');document.getElementById('notif-panel').style.display='none';p.style.display=p.style.display==='none'?'block':'none';}
+function closeDD(){document.getElementById('notif-panel').style.display='none';document.getElementById('profile-panel').style.display='none';}
+document.addEventListener('click',closeDD);
+
+// ═══ MODALS ═══
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));});
+
+// ═══ LOGIN / LOGOUT ═══
+function doLogin(){
+  const role=document.getElementById('login-role').value;
+  const email=document.getElementById('login-email').value.trim();
+  if(!email){showToast('⚠️','Please enter your email');return;}
+  document.getElementById('login-screen').style.display='none';
+  const btns=document.querySelectorAll('.rb');
+  const map={superadmin:btns[0],admin:btns[1],manager:btns[2],customer:btns[3]};
+  switchRole(role,map[role]);
+  showToast('👋',`Welcome back, ${ROLE_DATA[role].name.split(' ')[0]}!`);
+}
+function doLogout(){closeDD();document.getElementById('login-screen').style.display='flex';}
+function togglePwd(){const i=document.getElementById('login-pass');i.type=i.type==='password'?'text':'password';}
+
+// ═══ HELPERS ═══
+function fmtDate(d){return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+// ═══ TOAST ═══
+let _tt;
+function showToast(icon,msg){
+  clearTimeout(_tt);
+  document.getElementById('t-ic').textContent=icon;
+  document.getElementById('t-msg').textContent=msg;
+  document.getElementById('toast').classList.add('show');
+  _tt=setTimeout(()=>document.getElementById('toast').classList.remove('show'),3200);
+}
+
+init();
+</script>
+</body>
+</html>
